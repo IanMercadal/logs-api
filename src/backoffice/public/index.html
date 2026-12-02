@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Logs BackOffice</title>
+    <link rel="stylesheet" href="/backoffice/styles.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Logs</h1>
+
+      <form id="filters">
+        <label
+          >App<select name="app">
+            <option value="">Todas</option>
+          </select></label
+        >
+        <label>Usuario (id)<input name="userId" placeholder="42" /></label>
+        <label>Acción<input name="action" placeholder="product." /></label>
+        <label>Entidad<input name="entity" placeholder="product" /></label>
+        <label>Id de entidad<input name="entityId" /></label>
+        <label>Desde<input name="from" type="date" /></label>
+        <label>Hasta<input name="to" type="date" /></label>
+        <div class="buttons">
+          <button type="submit">Filtrar</button>
+          <button type="reset" class="secondary">Limpiar</button>
+        </div>
+      </form>
+
+      <p id="status" role="status"></p>
+
+      <div class="table">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>App</th>
+              <th>Usuario</th>
+              <th>Acción</th>
+              <th>Entidad</th>
+              <th>Detalle</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+
+      <nav>
+        <button id="prev" type="button" class="secondary">Anterior</button>
+        <span id="page"></span>
+        <button id="next" type="button" class="secondary">Siguiente</button>
+      </nav>
+    </main>
+
+    <dialog id="detail">
+      <h2>Detalle</h2>
+      <pre id="detail-body"></pre>
+      <form method="dialog"><button>Cerrar</button></form>
+    </dialog>
+
+    <script src="/backoffice/app.js"></script>
+  </body>
+</html>

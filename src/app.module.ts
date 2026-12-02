@@ -5,6 +5,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { LogsModule } from './logs/logs.module';
 import { IngestModule } from './ingest/ingest.module';
+import { BackofficeModule } from './backoffice/backoffice.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { IngestModule } from './ingest/ingest.module';
     ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
     LogsModule,
     IngestModule,
+    BackofficeModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
