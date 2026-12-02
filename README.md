@@ -1,98 +1,102 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Logs API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API que guarda los logs de otras aplicaciones, más un BackOffice sencillo para consultarlos. Hecha con NestJS, TypeORM y MySQL.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+- Cada app **guarda** y **lee solo sus propios logs** con su API key.
+- El **BackOffice** permite leer y filtrar los logs de todas las apps.
 
-## Description
-
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Project setup
-
-```bash
-$ npm install
+```
+ App externa (backend)                  Navegador
+      │  x-api-key                           │  usuario + contraseña
+      ├─ POST /ingest/logs                   ├─ GET /backoffice
+      ├─ GET  /logs                          └─ GET /backoffice/api/...
+      └─ GET  /logs/:id                              │
+                    └────────► LogsService ◄─────────┘
+                                    │
+                                  MySQL
 ```
 
-## Compile and run the project
+## Puesta en marcha
+
+Necesitas Node.js 24 y MySQL 8, con una base de datos vacía (por ejemplo `logs`).
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm install
+cp .env.example .env     # y cambia claves y contraseñas
+npm run migration:run    # crea la tabla
+npm run start:dev
 ```
 
-## Run tests
+- API: `http://localhost:3000`
+- BackOffice: `http://localhost:3000/backoffice`
+- Swagger: `http://localhost:3000/docs`
+
+## Configuración
+
+| Variable                                                  | Uso                                                |
+| --------------------------------------------------------- | -------------------------------------------------- |
+| `PORT`                                                    | Puerto de la API (3000 por defecto)                |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Conexión a MySQL                                   |
+| `API_KEYS`                                                | Claves por app: `clave1:app1,clave2:app2`          |
+| `BACKOFFICE_USER`, `BACKOFFICE_PASSWORD`                  | Acceso al BackOffice; si faltan, la API no arranca |
+
+Para añadir una app, agrega su par `clave:app` a `API_KEYS` y reinicia.
+
+## Uso desde otra app
+
+Guardar un log (solo `action` es obligatorio):
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+curl -X POST http://localhost:3000/ingest/logs \
+  -H "x-api-key: cambiame-tienda" \
+  -H "Content-Type: application/json" \
+  -d '{"action":"product.update","userId":"42","entity":"product","entityId":"7","details":{"price":20}}'
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Leer los propios:
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+curl "http://localhost:3000/logs?action=product.&limit=10" -H "x-api-key: cambiame-tienda"
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+Filtros: `userId`, `action` (prefijo), `entity`, `entityId`, `from`, `to`, `page` y `limit` (máximo 100). Las fechas son ISO: `2026-12-02` (00:00 UTC) o `2026-12-02T10:00:00Z`.
 
-## Resources
+Para que un fallo del servicio de logs no afecte a tu app:
 
-Check out a few resources that may come in handy when working with NestJS:
+```js
+async function saveLog(log) {
+  try {
+    await fetch(`${process.env.LOGS_URL}/ingest/logs`, {
+      method: 'POST',
+      headers: {
+        'x-api-key': process.env.LOGS_API_KEY,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(log),
+      signal: AbortSignal.timeout(1000),
+    });
+  } catch {
+    // Perder un log es preferible a romper la petición
+  }
+}
+```
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+## Seguridad
 
-## Support
+- La API key debe estar **solo en el backend** de cada app: permite guardar y leer.
+- No envíes contraseñas, tokens ni datos sensibles en `details`.
+- El BackOffice usa HTTP Basic: publícalo siempre con HTTPS.
+- Hay un límite de 100 peticiones por minuto, por IP y por ruta.
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+## Pruebas
 
-## Stay in touch
+```bash
+npm test           # unitarias, sin base de datos
+npm run test:e2e   # necesita MySQL y una base de datos llamada logs_test
+```
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+Las e2e usan siempre `logs_test` y **borran su tabla `logs`** al empezar. También hay una colección de Postman: ajusta sus variables a tu `.env` y ejecútala completa y en orden.
 
-## License
+## Si creciera
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+Pensado para pocos proyectos con poco tráfico. Con más volumen añadiría ingesta por lotes, paginación por cursor, retención automática y una cola.

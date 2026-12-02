@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Logs API",
-    "description": "Bateria de pruebas de la API de logs. Ejecutar la coleccion COMPLETA y EN ORDEN (Runner): las carpetas 3 y 4 dependen de los logs creados en 1 y 4.\nAjusta las variables de coleccion: baseUrl, keyTienda y keyReservas deben coincidir con tu .env (API_KEYS).",
+    "description": "Bateria de pruebas de la API de logs. Ejecutar la coleccion COMPLETA y EN ORDEN (Runner): las carpetas 3 y 4 dependen de los logs creados en 1 y 4.\nAjusta las variables de coleccion: baseUrl, keyTienda, keyReservas, backofficeUser y backofficePassword deben coincidir con tu .env (API_KEYS).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -11,11 +11,11 @@
     },
     {
       "key": "keyTienda",
-      "value": "abc123"
+      "value": "cambiame-tienda"
     },
     {
       "key": "keyReservas",
-      "value": "def456"
+      "value": "cambiame-reservas"
     },
     {
       "key": "logId",
@@ -36,6 +36,14 @@
     {
       "key": "dTo",
       "value": ""
+    },
+    {
+      "key": "backofficeUser",
+      "value": "admin"
+    },
+    {
+      "key": "backofficePassword",
+      "value": "cambiame"
     }
   ],
   "item": [
@@ -680,14 +688,19 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "const j = pm.response.json();",
                   "pm.test('estructura de paginacion', () => { pm.expect(j.items).to.be.an('array'); pm.expect(j.page).to.eql(1); pm.expect(j.limit).to.eql(20); });",
-                  "pm.test('al menos los 4 logs creados', () => pm.expect(j.total).to.be.at.least(4));"
+                  "pm.test('hay logs', () => pm.expect(j.total).to.be.at.least(1));"
                 ]
               }
             }
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{keyTienda}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/logs",
               "host": [
@@ -700,7 +713,7 @@
           }
         },
         {
-          "name": "3.2 Filtrar app=tienda",
+          "name": "3.2 La clave de tienda solo ve tienda",
           "event": [
             {
               "listen": "test",
@@ -717,26 +730,25 @@
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{keyTienda}}"
+              }
+            ],
             "url": {
-              "raw": "{{baseUrl}}/logs?app=tienda",
+              "raw": "{{baseUrl}}/logs",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "logs"
-              ],
-              "query": [
-                {
-                  "key": "app",
-                  "value": "tienda"
-                }
               ]
             }
           }
         },
         {
-          "name": "3.3 Filtrar app=reservas",
+          "name": "3.3 La clave de reservas solo ve reservas",
           "event": [
             {
               "listen": "test",
@@ -753,20 +765,19 @@
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{keyReservas}}"
+              }
+            ],
             "url": {
-              "raw": "{{baseUrl}}/logs?app=reservas",
+              "raw": "{{baseUrl}}/logs",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "logs"
-              ],
-              "query": [
-                {
-                  "key": "app",
-                  "value": "reservas"
-                }
               ]
             }
           }
@@ -789,7 +800,12 @@
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{keyTienda}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/logs?action=product.",
               "host": [
@@ -825,7 +841,12 @@
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{keyTienda}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/logs?userId=42",
               "host": [
@@ -861,7 +882,12 @@
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{keyReservas}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/logs?entity=booking&entityId=B-553",
               "host": [
@@ -910,7 +936,12 @@
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{keyTienda}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/logs?from={{dFrom}}&to={{dTo}}",
               "host": [
@@ -949,7 +980,12 @@
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{keyTienda}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/logs?from=2000-01-01&to=2000-01-02",
               "host": [
@@ -989,7 +1025,12 @@
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{keyTienda}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/logs?page=1&limit=2",
               "host": [
@@ -1027,7 +1068,12 @@
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{keyTienda}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/logs?page=9999",
               "host": [
@@ -1060,7 +1106,12 @@
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{keyTienda}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/logs?limit=101",
               "host": [
@@ -1093,7 +1144,12 @@
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{keyTienda}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/logs?page=0",
               "host": [
@@ -1126,7 +1182,12 @@
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{keyTienda}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/logs?from=ayer",
               "host": [
@@ -1159,7 +1220,12 @@
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{keyTienda}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/logs?foo=bar",
               "host": [
@@ -1195,7 +1261,12 @@
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{keyTienda}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/logs/{{logId}}",
               "host": [
@@ -1223,7 +1294,12 @@
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{keyTienda}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/logs/999999999999",
               "host": [
@@ -1235,6 +1311,104 @@
               ]
             }
           }
+        },
+        {
+          "name": "3.17 Sin API key -> 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/logs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "logs"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.18 Filtro app -> 400 (lo fija la clave)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{keyTienda}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/logs?app=reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "logs"
+              ],
+              "query": [
+                {
+                  "key": "app",
+                  "value": "reservas"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.19 Detalle de otra app -> 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{keyReservas}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/logs/{{logId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "logs",
+                "{{logId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -1343,7 +1517,7 @@
           }
         },
         {
-          "name": "4.3 Consultar app=tienda -> solo el suyo",
+          "name": "4.3 Consultar con clave tienda -> solo el suyo",
           "event": [
             {
               "listen": "test",
@@ -1360,85 +1534,12 @@
           ],
           "request": {
             "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/logs?app=tienda&entityId={{isoId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "logs"
-              ],
-              "query": [
-                {
-                  "key": "app",
-                  "value": "tienda"
-                },
-                {
-                  "key": "entityId",
-                  "value": "{{isoId}}"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "4.4 Consultar app=reservas -> solo el suyo",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
-                  "const j = pm.response.json();",
-                  "pm.test('1 resultado', () => pm.expect(j.items.length).to.eql(1));",
-                  "pm.test('es de reservas', () => pm.expect(j.items[0].app).to.eql('reservas'));"
-                ]
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{keyTienda}}"
               }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/logs?app=reservas&entityId={{isoId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "logs"
-              ],
-              "query": [
-                {
-                  "key": "app",
-                  "value": "reservas"
-                },
-                {
-                  "key": "entityId",
-                  "value": "{{isoId}}"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "4.5 Sin filtro de app (BackOffice admin) -> ve ambos",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
-                  "pm.test('2 resultados', () => pm.expect(pm.response.json().items.length).to.eql(2));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
+            ],
             "url": {
               "raw": "{{baseUrl}}/logs?entityId={{isoId}}",
               "host": [
@@ -1455,6 +1556,130 @@
               ]
             }
           }
+        },
+        {
+          "name": "4.4 Consultar con clave reservas -> solo el suyo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('1 resultado', () => pm.expect(j.items.length).to.eql(1));",
+                  "pm.test('es de reservas', () => pm.expect(j.items[0].app).to.eql('reservas'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{keyReservas}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/logs?entityId={{isoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "logs"
+              ],
+              "query": [
+                {
+                  "key": "entityId",
+                  "value": "{{isoId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.5 BackOffice -> ve ambos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('2 resultados', () => pm.expect(pm.response.json().items.length).to.eql(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/backoffice/api/logs?entityId={{isoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "backoffice",
+                "api",
+                "logs"
+              ],
+              "query": [
+                {
+                  "key": "entityId",
+                  "value": "{{isoId}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{backofficeUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{backofficePassword}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.6 BackOffice sin credenciales -> 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/backoffice/api/logs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "backoffice",
+                "api",
+                "logs"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
         }
       ]
     }
