@@ -5,6 +5,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import type { AppRequest } from '../app-request';
 
 @Injectable()
 export class ApiKeyGuard implements CanActivate {
@@ -20,8 +21,8 @@ export class ApiKeyGuard implements CanActivate {
   }
 
   canActivate(ctx: ExecutionContext): boolean {
-    const req = ctx.switchToHttp().getRequest();
-    const app = this.keys.get(req.headers['x-api-key']);
+    const req = ctx.switchToHttp().getRequest<AppRequest>();
+    const app = this.keys.get(req.header('x-api-key') ?? '');
     if (!app) throw new UnauthorizedException();
     req.sourceApp = app; // no usar req.app: ya existe en Express
     return true;
